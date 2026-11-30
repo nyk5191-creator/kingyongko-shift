@@ -18,10 +18,12 @@
   --yellow-ink:#FFD400; --yellow-ink2:#FFE873;
   --on-accent:#0D0D0F;
   --yellow-dim:rgba(var(--accent-rgb),.14);
-  /* 오늘 열 강조 (v2.5.4) */
-  --today-bg:rgba(255,212,0,.12);
-  --today-bd:rgba(255,212,0,.70);
+  /* 오늘 열 강조 (v2.5.4) · 오늘 날짜 칸 강조 (v2.5.8) */
+  --today-bg:rgba(255,212,0,.11);
+  --today-bd:#FFD400;
   --today-pill:#FFD400; --today-pill-ink:#0D0D0F;
+  --today-num-bg:linear-gradient(180deg,#FFE45C,#FFC800); --today-num-ink:#151100;
+  --today-glow:rgba(255,212,0,.40);
   --d:#4C8DFF; --d-rgb:76,141,255; --d-bg:rgba(var(--d-rgb),.15);
   --a:#FFA24C; --a-rgb:255,162,76; --a-bg:rgba(var(--a-rgb),.15);
   --n:#B18CFF; --n-rgb:177,140,255; --n-bg:rgba(var(--n-rgb),.15);
@@ -60,10 +62,12 @@ html[data-theme="light"]{
   --yellow-ink:#8A6100; --yellow-ink2:#7A5600;
   --on-accent:#1A1400;
   --yellow-dim:rgba(var(--accent-rgb),.18);
-  /* 오늘 열 강조 (v2.5.4) — 흰 배경에서도 뜨도록 노란 테두리를 진하게 */
-  --today-bg:#FFF4CC;
-  --today-bd:#E9A800;
+  /* 오늘 열 강조 (v2.5.4) — 흰 배경에서도 뜨도록 노란 테두리를 진하게 · 오늘 날짜 칸 강조 (v2.5.8) */
+  --today-bg:#FFF5CC;
+  --today-bd:#E39A00;
   --today-pill:#F2B300; --today-pill-ink:#1A1400;
+  --today-num-bg:linear-gradient(180deg,#FFCB2B,#EFA300); --today-num-ink:#241A00;
+  --today-glow:rgba(227,154,0,.30);
   --d:#1A63D8; --d-rgb:26,99,216; --d-bg:rgba(var(--d-rgb),.12);
   --a:#BE6600; --a-rgb:190,102,0; --a-bg:rgba(var(--a-rgb),.13);
   --n:#6B45D6; --n-rgb:107,69,214; --n-bg:rgba(var(--n-rgb),.11);
@@ -99,10 +103,12 @@ html[data-theme="navy"]{
   --yellow-ink:#FFD400; --yellow-ink2:#FFE873;
   --on-accent:#0F172A;
   --yellow-dim:rgba(var(--accent-rgb),.14);
-  /* 오늘 열 강조 (v2.5.4) */
-  --today-bg:rgba(255,212,0,.13);
-  --today-bd:rgba(255,212,0,.66);
+  /* 오늘 열 강조 (v2.5.4) · 오늘 날짜 칸 강조 (v2.5.8) */
+  --today-bg:rgba(255,212,0,.11);
+  --today-bd:#FFD400;
   --today-pill:#FFD400; --today-pill-ink:#0F172A;
+  --today-num-bg:linear-gradient(180deg,#FFE45C,#FFC800); --today-num-ink:#151100;
+  --today-glow:rgba(255,212,0,.40);
   --d:#6BA6FF; --d-rgb:107,166,255; --d-bg:rgba(var(--d-rgb),.16);
   --a:#FFB067; --a-rgb:255,176,103; --a-bg:rgba(var(--a-rgb),.16);
   --n:#B49BFF; --n-rgb:180,155,255; --n-bg:rgba(var(--n-rgb),.16);
@@ -366,7 +372,20 @@ main{flex:1;padding-bottom:calc(84px + var(--safe-b))}
   padding:4px 0 0;border:1px solid transparent;
 }
 .cday.pad{background:transparent}
-.cday.has-today{border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.07)}
+/* ---------- 오늘 날짜 칸 (v2.5.8) — 진한 골드 링 + 금색 숫자 배지 + 은은한 글로우 ---------- */
+.cday.has-today{
+  border-color:var(--today-bd);
+  background:var(--today-bg);
+  box-shadow:0 0 0 2px var(--today-bd), 0 5px 16px var(--today-glow);
+  z-index:2;
+}
+.cday.has-today .n,
+.cday.has-today.sun .n,
+.cday.has-today.sat .n{
+  background:var(--today-num-bg);color:var(--today-num-ink);
+  font-size:10.5px;font-weight:900;line-height:1;letter-spacing:0;
+  padding:2px 5px;border-radius:999px;min-width:17px;text-align:center;
+}
 .cday.nur{background:var(--sunken)}
 .cday .n{font-size:11px;font-weight:700;color:var(--txt2);line-height:1.2}
 .cday.nur .n{color:var(--faint)}
@@ -823,14 +842,14 @@ input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(.7)}
 .wk-h.hol b{color:var(--hol)}
 .wk-h.today b{
   color:var(--on-accent);background:var(--yellow);border-radius:5px;padding:1px 4px;
-  box-shadow:0 3px 10px rgba(var(--accent-rgb),.25);
+  box-shadow:0 0 0 1.5px var(--today-bd),0 3px 10px rgba(var(--accent-rgb),.25);
 }
 .wk-row{border-radius:8px;padding:1px 0}
 .wk-row.mine{background:rgba(var(--accent-rgb),.065)}
 .wk-rl{font-size:9.5px;font-weight:800;color:var(--muted);text-align:center;letter-spacing:-.03em}
 .wk-row.mine .wk-rl{color:var(--yellow-ink)}
 .wk-c{display:grid;place-items:center;padding:3px 0;border-radius:7px;min-height:32px}
-.wk-c.today{background:rgba(var(--d-rgb),.14);box-shadow:inset 0 0 0 1.5px rgba(var(--d-rgb),.8)}
+.wk-c.today{background:rgba(var(--accent-rgb),.10);box-shadow:inset 0 0 0 1.5px var(--today-bd)}
 .wk-c .dotc{width:25px;height:25px;font-size:9.5px}
 .cal-legend .dotc{width:17px;height:17px;font-size:8.5px}
 .cal-legend .lg.mine{color:var(--yellow-ink)}
@@ -1111,9 +1130,10 @@ body,.app,.topbar,.tabbar,.sheet,.card,.ccard,.shift-card,.preset,.stat,.log-ite
 
 /* ---------- 월급날 — 칸 테두리 + 초록 '월급' ---------- */
 .cday.payday{box-shadow:inset 0 0 0 1.5px rgba(var(--green-rgb),.50)}
-.cday.payday.has-today{box-shadow:inset 0 0 0 1.5px rgba(var(--green-rgb),.55),0 0 0 1px rgba(var(--accent-rgb),.35)}
+.cday.payday.has-today{box-shadow:inset 0 0 0 1.5px rgba(var(--green-rgb),.60),0 0 0 2px var(--today-bd),0 5px 16px var(--today-glow)}
 .cday .ctag.pay{color:var(--green-ink);background:rgba(var(--green-rgb),.16)}
 .cal-legend .pt.p{background:var(--green);width:6px;height:6px;border-radius:50%}
+.cal-legend .pt.today-ring{width:9px;height:9px;border-radius:3px;background:var(--today-bg);border:2px solid var(--today-bd)}
 .wk-h.pay b{box-shadow:inset 0 -2px 0 var(--green)}
 
 /* ---------- 이달 근태 정산 카드 ---------- */

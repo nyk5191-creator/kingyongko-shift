@@ -35,6 +35,9 @@
            · 4조 2교대 프리셋 표기를 '주·주·휴·휴·야·야·휴·휴'로 정리(휴무를 '오'로 읽던 혼동 제거)
    v2.5.7: 내 회사 찾기 — 미래나노텍 추가(반도체 · 디스플레이 · 배터리 · 3조 2교대 12일 주기
            · 주·주·주·주·휴·휴·야·야·야·야·휴·휴 · 주 07~19 / 야 19~07 · 별칭 나노텍)
+   v2.5.8: 오늘 날짜가 한눈에 — 달력 오늘 칸을 진한 골드 링 + 금색 숫자 배지 + 글로우로 강조
+           · 전체 조의 오늘 칸도 파란 테두리 → 골드 테두리로 통일 · 범례에 '오늘' 추가
+           · 근무표 PNG 저장에도 오늘 칸 골드 링·숫자 배지 · 미래나노텍 별칭에 '미래나노택' 추가
    v2.5.3: 설정 탭 근무 배지 색깔 커스텀 — 주·오·야·휴 4종 각각 7색 원탭 + '기본값' 초기화
            · state.badgeColors(localStorage) · html의 --d/--a/--n/--o(+rgb)를 덮어써서
              달력·전체 조·오늘 카드·근무표 PNG까지 실시간 반영 · 화이트 테마는 진한 톤으로 자동 교체
@@ -257,7 +260,7 @@
       '삼성전기|삼성전기/semco',
       'SK하이닉스|하이닉스',
       '삼성디스플레이|삼성디스플레이',
-      '미래나노텍|미래나노텍/나노텍',
+      '미래나노텍|미래나노텍/나노텍/미래나노택',
       'LG디스플레이|lg디스플레이/엘지디스플레이',
       'LG에너지솔루션|엔솔/lg엔솔/에너지솔루션',
       '삼성SDI|sdi/삼성sdi',
@@ -1397,6 +1400,7 @@
       muted: cssVar('--muted', '#7E7E89'),
       faint: cssVar('--faint', '#5F5F69'),
       gold: cssVar('--yellow', '#FFD400'),
+      ink: cssVar('--yellow-ink', '#FFD400'),
       acc: cssVar('--accent-rgb', '255,212,0'),
       hol: cssVar('--hol', '#FF6B6B'),
       green: cssVar('--green', '#3DDC97'),
@@ -1501,17 +1505,21 @@
       var payNumA = paydayDay(y, m);
       for (var w = 0; w < weeks; w++) {
         var bTop = TOP + w * (allHeadH + G * allRowH + allGap);
+        var tCol = -1;
         for (var d0 = 0; d0 < 7; d0++) {
           var day0 = w * 7 + d0 - firstDow + 1;
           if (day0 < 1 || day0 > lastDay) continue;
           var iso0 = y + '-' + pad(m) + '-' + pad(day0);
+          var isT0 = iso0 === todayISO();
+          if (isT0) tCol = d0;
           var dw0 = (firstDow + day0 - 1) % 7;
           var hol0 = holOf(iso0);
           var cx0 = PAD + allLabelW + d0 * (allCellW + GAP) + allCellW / 2;
           imgText(ctx, DOW[dw0], cx0, bTop + 20, 18, 700,
-            dw0 === 0 ? pal.hol : (dw0 === 6 ? pal.d[0] : pal.muted), 'center');
-          imgText(ctx, String(day0), cx0, bTop + 47, 24, 800,
-            (hol0 || dw0 === 0) ? pal.hol : pal.txt, 'center');
+            isT0 ? pal.ink : (dw0 === 0 ? pal.hol : (dw0 === 6 ? pal.d[0] : pal.muted)), 'center');
+          if (isT0) imgText(ctx, '오늘', cx0 + imgWidth(ctx, DOW[dw0], 18, 700) / 2 + 6, bTop + 19, 13, 800, pal.ink);
+          imgText(ctx, String(day0), cx0, bTop + 47, 24, isT0 ? 900 : 800,
+            isT0 ? pal.ink : ((hol0 || dw0 === 0) ? pal.hol : pal.txt), 'center');
           if (day0 === payNumA) {
             ctx.fillStyle = pal.green;
             ctx.beginPath();
@@ -1541,6 +1549,14 @@
             imgText(ctx, meta1.short, bx + allCellW / 2, rTop + 39, 22, 800, pair1[0], 'center');
           }
         }
+        /* 오늘 열 — 골드 링 (v2.5.8) */
+        if (tCol >= 0) {
+          var tcx = PAD + allLabelW + tCol * (allCellW + GAP);
+          ctx.strokeStyle = pal.gold;
+          ctx.lineWidth = 4;
+          imgRound(ctx, tcx, bTop - 6, allCellW, allHeadH + G * allRowH + 6, 16);
+          ctx.stroke();
+        }
       }
     } else {
       /* ── 내 달력 — 요일 + 날짜 + 근무 배지 + 태그 + 공휴일 ── */
@@ -1566,12 +1582,22 @@
         ctx.fillStyle = pal.card;
         imgRound(ctx, x, yy, cellW, cellH, 18);
         ctx.fill();
-        ctx.strokeStyle = pal.line;
-        ctx.lineWidth = 1.5;
+
+        /* 오늘 칸 — 골드 링 + 옅은 골드 배경 (v2.5.8) */
+        var isTodayImg = iso === todayISO();
+        if (isTodayImg) {
+          ctx.fillStyle = 'rgba(' + pal.acc + ',.10)';
+          imgRound(ctx, x, yy, cellW, cellH, 18);
+          ctx.fill();
+        }
+        ctx.strokeStyle = isTodayImg ? pal.gold : pal.line;
+        ctx.lineWidth = isTodayImg ? 5 : 1.5;
+        imgRound(ctx, x + (isTodayImg ? 2.5 : 0), yy + (isTodayImg ? 2.5 : 0),
+          cellW - (isTodayImg ? 5 : 0), cellH - (isTodayImg ? 5 : 0), isTodayImg ? 16 : 18);
         ctx.stroke();
 
-        imgText(ctx, String(day), x + cellW / 2, yy + 40, 26, 800,
-          (hol || ddw === 0) ? pal.hol : (ddw === 6 ? pal.d[0] : pal.txt), 'center');
+        imgText(ctx, String(day), x + cellW / 2, yy + 40, 26, isTodayImg ? 900 : 800,
+          isTodayImg ? pal.ink : ((hol || ddw === 0) ? pal.hol : (ddw === 6 ? pal.d[0] : pal.txt)), 'center');
 
         if (day === payNum) {
           var pw = imgWidth(ctx, '월급', 13, 800) + 12;
@@ -1620,7 +1646,14 @@
         imgRound(ctx, lx, ly + 8, 17, 17, 5);
         ctx.fill();
         imgText(ctx, '월급날', lx + 25, ly + 22, 18, 700, pal.muted);
+        lx += 25 + imgWidth(ctx, '월급날', 18, 700) + 26;
       }
+      /* 오늘 — 골드 링 표시 (v2.5.8) */
+      ctx.strokeStyle = pal.gold;
+      ctx.lineWidth = 3.5;
+      imgRound(ctx, lx, ly + 8, 17, 17, 5);
+      ctx.stroke();
+      imgText(ctx, '오늘', lx + 25, ly + 22, 18, 700, pal.muted);
     }
 
     /* ── 하단 워터마크 ── */
