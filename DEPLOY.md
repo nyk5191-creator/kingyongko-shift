@@ -14,7 +14,7 @@ cp ../../downloads/kingyongko_shift_app/*.{html,css,js,json,png} . 2>/dev/null  
 git add -A && git commit -m "feat: ..." && git push origin main
 ```
 - 푸시 후 30~60초면 자동 반영(`gh api repos/nyk5191-creator/kingyongko-shift/pages/builds/latest --jq .status` 로 `built` 확인).
-- `sw.js`를 수정했다면 `CACHE` 값을 반드시 올린다(현재 `yongko-shift-v2.5.7`). 안 올리면 기존 사용자 홈 화면 앱이 옛 캐시를 계속 볼 수 있음.
+- `sw.js`를 수정했다면 `CACHE` 값을 반드시 올린다(현재 `yongko-shift-v2.5.8`). 안 올리면 기존 사용자 홈 화면 앱이 옛 캐시를 계속 볼 수 있음.
 - 검증: `curl -s -o /dev/null -w '%{http_code}' https://nyk5191-creator.github.io/kingyongko-shift/` → 200, 그리고 `index.html`/`app.js`/`app.css`/`manifest.json`/`icon-192.png` 모두 200.
 
 ## Pickle GitHub 앱(@nyk5191-creator) 권한 — 2026-11-26 기준
@@ -26,6 +26,20 @@ git add -A && git commit -m "feat: ..." && git push origin main
   - `workflows` → `.github/workflows/*.yml` 푸시 불가: `refusing to allow a GitHub App to create or update workflow ... without 'workflows' permission`
   - 그래서 이번엔 **사용자가 저장소 생성 + Settings → Pages 토글**을 직접 했다.
   - `PATCH /repos/...`(homepage·topics)도 403 — 저장소 소개 링크는 사용자가 직접 넣어야 함.
+
+## v2.5.8 (2026-12-01) — 달력 오늘 날짜 강조
+- **계기** — 사용자가 12/1 달력 캡처(`IMG_4696`)을 보내며 `"교대핏 오늘날짜 눈에확띄면좋겠다"`. 12/1 칸은 1px 옅은 골드 테두리뿐이라 같은 달 25일의 월급날 초록 테두리보다도 눈에 덜 띄었음.
+- **내 달력** — `.cday.has-today`를 **1px 골드 테두리 + 바깥쪽 2px 골드 링(`box-shadow:0 0 0 2px`) + 옅은 골드 배경 + 글로우**로 바꾸고, 날짜 숫자를 **금색 그라데이션 원형 배지**(`background:var(--today-num-bg)`·`color:var(--today-num-ink)`·`border-radius:999px`·14px 높이)로 바꿈. 배지 높이는 한 칸(390px 화면 기준 45×65px)의 숫자 줄 안에 들어가게 `padding:2px 5px`, 일요일·토요일 숫자색(`.sun/.sat .n`)보다 우선하도록 `.cday.has-today.sun .n`도 같이 지정. 테마별 변수 — `--today-bd`(진한 골드 고정)·`--today-num-bg/--today-num-ink`·`--today-glow`를 dark/light/navy 3종에 추가.
+- **월급날이 오늘인 날** — `.cday.payday.has-today`의 그림자를 `초록 안쪽 링 + 골드 링 + 글로우`로 합쳐 오늘 강조가 사라지지 않게 함.
+- **전체 조** — `.wk-c.today`를 파란 계열(`--d-rgb`) → **골드 톤(`--today-bg` .10 + `--today-bd` 1.5px)** 으로 바꿔 내 달력과 색을 통일. 헤더 `.wk-h.today b`에 1.5px 골드 링 추가. 안내 문구 `오늘 칸은 파란 테두리` → **`노란 테두리 = 오늘`**.
+- **범례** — `내 달력`·`전체 조` 범례 맨 앞에 `.pt.today-ring`(9px 골드 사각 링) + `오늘` 추가.
+- **근무표 PNG 저장** — `buildCalCanvas()`에서 오늘 칸을 **5px 골드 링 + `rgba(accent,.10)` 배경 + `pal.ink` 숫자**로 그림. 범례 끝에 골드 링 + `오늘`. `전체 조`는 오늘 열을 골드 라운드 박스(lineWidth 4)로 감싸고 헤더에 `오늘` 글자를 적음. `pal`에 `ink: cssVar('--yellow-ink')` 추가(화이트 테마에서 숫자가 더 진하게).
+- **미래나노택 별칭** — `'미래나노텍|미래나노텍/나노텍'` → `'미래나노텍|미래나노텍/나노텍/미래나노택'`(11-27 메일 요청자가 `미래나노택`으로 적어 검색이 안 되던 구멍).
+- 버전: `?v=2.5.8`(index.html 9줄) · `sw.js` `VERSION = '2.5.8'` / `CACHE = 'yongko-shift-v2.5.8'` · 하단 표기 `교대핏 v2.5.8` 3곳 · README 제목·폴더 트리·v2.5.8 절.
+- 배포 커밋 `7ce8964` → Pages `built`(`2026-11-30T22:38:22Z`). 라이브 HTTP **200 6/6** + **MD5 로컬=라이브 6/6 일치** — `/`·`/index.html` 71,724B `48bcdb52`, `app.css?v=2.5.8` 63,196B `da4fc80a`, `app.js?v=2.5.8` 138,163B `728e8e0c`, `sw.js` 3,009B `05878d07`, `manifest.json` 930B `f421ce74`, `icon-192.png` 39,476B `e9bedde1`.
+- 라이브 확인 — `index.html` `2.5.8` 9건·`2.5.7` 0건, `sw.js` `VERSION='2.5.8'`/`CACHE='yongko-shift-v2.5.8'`, `app.js` `미래나노택` 2건·`오늘 날짜가 한눈에` 1건, `app.css` `today-num-bg` 4건·`today-glow` 5건·`today-ring` 1건.
+- 화면 검수(Playwright chromium headless_shell, 390×844 @2x) — 3테마 모두 오늘 칸 금색 배지·골드 링 렌더, 콘솔·페이지 에러 0. 태그가 있는 날(25일 성탄절)에 `has-today`를 얹어도 숫자·근무 배지·태그·점 4줄이 칸 안에 그대로 들어감(점 하단 341px < 칸 하단 342px). 오늘 칸 탭 → 시트 열림, 이전 달 이동 시 오늘 강조 0개, `이미지 저장` 다운로드 PNG·전체 조 PNG에 오늘 표시 확인. 라이브 URL 직접 로드 — 하단 `교대핏 v2.5.8`, 캐시 `yongko-shift-v2.5.8`, 오늘 칸 `linear-gradient(...)` 적용.
+- 정적 검사: esprima `app.js`·`sw.js` 통과, CSS 중괄호 595/595.
 
 ## v2.5.7 (2026-11-27) — 내 회사 찾기에 미래나노텍 추가
 - **회사 추가** — `미래나노텍`(`반도체 · 디스플레이 · 배터리` 칩). `CO_LIST.semi`에 `'미래나노텍|미래나노텍/나노텍'`을 `삼성디스플레이` 바로 뒤에 넣음. 회사 수 42곳 → **43곳**(`renderCompanyBlock` 주석 43으로 갱신, 화면 숫자는 `rows.length` 계산이라 자동).
